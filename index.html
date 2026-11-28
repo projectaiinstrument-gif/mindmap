@@ -900,7 +900,7 @@ function renderMap() {
   }
   for (const l of S.links) {
     if (!idx.has(l.from) || !idx.has(l.to)) continue;
-    const grp = mk('g', { class: 'xlink', 'data-id': l.id }, gLinks);
+    const grp = mk('g', { class: 'xlink' + (l.id.startsWith('thinker_link_') ? ' integrated-new' : ''), 'data-id': l.id }, gLinks);
     const p = mk('path', { class: 'xl' }, grp);
     const hit = mk('path', { class: 'linkhit', 'data-id': l.id }, grp);
     const txt = mk('text', { class: 'xlbl', 'text-anchor': 'middle' }, grp);
@@ -909,7 +909,7 @@ function renderMap() {
   }
   for (const n of S.nodes) {
     const g = geom(n);
-    const grp = mk('g', { class: 'node ' + n.type, 'data-id': n.id }, gNodes);
+    const grp = mk('g', { class: 'node ' + n.type + (n.id.startsWith('thinker_') ? ' integrated-new' : ''), 'data-id': n.id }, gNodes);
     grp.style.setProperty('--c', colorOf(n));
     if (g.isC) mk('ellipse', { class: 'body', rx: g.w / 2, ry: g.h / 2 }, grp);
     else mk('rect', { class: 'body', x: -g.w / 2, y: -g.h / 2, width: g.w, height: g.h, rx: g.isB ? 12 : 9 }, grp);
@@ -1531,6 +1531,12 @@ boot();
   }
   if(changed){reindex();renderAll();saveNow(false);}
 })();
+
+/* Белая маркировка узлов и связей, добавленных интеграцией диалога 28.11.2026 */
+.node.integrated-new .body{stroke:#fff!important;stroke-width:3.2!important;filter:drop-shadow(0 0 8px rgba(255,255,255,.7))!important}
+.node.integrated-new text{fill:#fff!important}
+.xlink.integrated-new .xl{stroke:#fff!important;stroke-width:2.8!important;stroke-dasharray:5 4!important;filter:drop-shadow(0 0 5px rgba(255,255,255,.65))}
+.xlink.integrated-new .xlbl{fill:#fff!important;stroke:#05070b!important}
 
 /* для самопроверки и расширения */
 window.__mindmap = { S, validateData, addNode, addChild, addSibling, deleteNode, addLink, deleteLink, changeParent, autoLayout, relayout, undo, serialize, geom, saveNow, loadStored, applyData, buildDefault, subtree, idx: () => idx, kids: () => kids, runSearch, selectNode, fitView, renderAll, exportJSON, TYPES };
