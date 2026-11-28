@@ -1487,6 +1487,51 @@ function boot() {
 }
 boot();
 
+/* ---------------- персонализация Мыслителя: эпизод 2026-11-28 ----------------
+   Идемпотентная миграция: дополняет уже сохранённую карту, не заменяя её.
+   Все обстоятельства ниже фиксируются как самоотчёт пользователя; мотивы
+   другого участника остаются гипотезами, а не установленными фактами.
+*/
+(function appendThinkerConflictEpisode() {
+  const source = 'Самоотчёт пользователя и предоставленная им Whisper-расшифровка; обсуждение 28.11.2026. Расшифровка местами неточна; независимая проверка отсутствует.';
+  const stamp = new Date().toISOString();
+  const defs = [
+    { id:'thinker_conflict_20261128', title:'Эпизод конфликта: помощь, обвинения и договорённости', description:'Сводный эпизод по рассказу Мыслителя. Пользователь сообщил, что предоставил девушке заранее оговорённое количество предметов (пример в разговоре — 100 единиц), после чего она заявила о недостаче и отказе платить. По его версии, далее последовали обвинения, повышенный тон и оскорбления; позже возник вопрос о выполнении ею договорённостей по оплате жилья и коммунальных расходов. Это изложение одной стороны, не независимое установление фактов.', parentId:'b7_1', type:'observation', dx:290, dy:40 },
+    { id:'thinker_conflict_initial_claim', title:'Спор о результате предоставленной помощи', description:'По словам пользователя, объём предоставленного соответствовал предварительной договорённости; другая участница заявила, что количество меньше ожидаемого, и использовала это как основание не платить. Точное количество, способ проверки и содержание договорённости в этой беседе документально не подтверждены.', parentId:'thinker_conflict_20261128', type:'observation', dx:250, dy:-150 },
+    { id:'thinker_conflict_escalation', title:'Переход от предметной претензии к оскорбительной коммуникации', description:'В предоставленной Whisper-расшифровке слышны повторные грубые требования закрыть окно и оскорбления. По уточнению пользователя, окно не было первоначальной причиной: спор уже начался из-за недовольства результатом помощи; окно стало частью последующего разговора с балкона. Распределение отдельных реплик в расшифровке не везде надёжно.', parentId:'thinker_conflict_20261128', type:'observation', dx:250, dy:-40 },
+    { id:'thinker_conflict_followup_obligations', title:'Последующее уклонение от бытовых договорённостей', description:'Пользователь сообщил, что спустя несколько дней наступил срок выполнения договорённостей другой участницы по оплате жилья и коммунальных расходов, однако она не вступала в обсуждение и сохраняла позицию, что неправ именно пользователь. Факт и объём задолженности в рамках этой беседы независимо не проверялись.', parentId:'thinker_conflict_20261128', type:'observation', dx:250, dy:70 },
+    { id:'thinker_selfregulation_conflict', title:'Самоконтроль при сильном гневе', description:'Пользователь сообщил, что внешне продолжал спокойно разговаривать, хотя голос дрожал и возникала мысль физически ударить собеседницу («выбить зубы»). По его словам, физического действия не последовало. Фиксируется одновременно наличие сильного импульса и отсутствие его реализации в описанном эпизоде; это не следует упрощать до полного отсутствия злости или риска.', parentId:'b2_7', type:'observation', dx:290, dy:180 },
+    { id:'thinker_conflict_responsibility_shift_hypothesis', title:'Гипотеза: смещение ответственности после эскалации', description:'Возможная динамика: спор о результате помощи и оплате смещается к обвинению пользователя, после чего первоначальные договорённости перестают обсуждаться. Это может выглядеть как перенос ответственности или удобное оправдание невыполнения обязательств, но намеренная манипуляция или заранее спланированное создание повода по имеющимся данным НЕ доказаны. Нужны независимые факты и версия второй стороны.', parentId:'b3_5', type:'hypothesis', dx:290, dy:80 },
+    { id:'thinker_conversation_pace_boundary', title:'Граница в личном обсуждении: пользователь задаёт темп', description:'В этом разговоре пользователь прямо потребовал не опережать его, не навязывать темы и подключаться к анализу только после его вопросов или мыслей, поскольку обсуждение касается личной информации. Это явное предпочтение формата взаимодействия в чувствительных темах: сначала выслушать, не перехватывать инициативу, отвечать в заданном пользователем темпе.', parentId:'b4_3', type:'observation', dx:290, dy:250 }
+  ];
+  let changed=false;
+  for (const d of defs) {
+    if (S.nodes.some(n=>n.id===d.id)) continue;
+    const parent=S.nodes.find(n=>n.id===d.parentId);
+    if (!parent) continue;
+    S.nodes.push({id:d.id,title:d.title,description:d.description,parentId:d.parentId,x:(Number(parent.x)||0)+d.dx,y:(Number(parent.y)||0)+d.dy,type:d.type,source,createdAt:stamp,updatedAt:stamp});
+    changed=true;
+  }
+  const links=[
+    ['thinker_conflict_20261128','b4_3','границы и уважение'],
+    ['thinker_conflict_20261128','b4_4','обязанности и договорённости'],
+    ['thinker_conflict_20261128','b4_5','межличностная динамика'],
+    ['thinker_conflict_20261128','b7_5','анализ поведения'],
+    ['thinker_conflict_initial_claim','thinker_conflict_escalation','переход к эскалации'],
+    ['thinker_conflict_escalation','thinker_conflict_followup_obligations','последовательность событий'],
+    ['thinker_conflict_20261128','thinker_selfregulation_conflict','реакция Мыслителя'],
+    ['thinker_conflict_20261128','thinker_conflict_responsibility_shift_hypothesis','гипотеза для проверки'],
+    ['thinker_conflict_20261128','thinker_conversation_pace_boundary','границы коммуникации']
+  ];
+  for (const [from,to,label] of links) {
+    if (!S.nodes.some(n=>n.id===from)||!S.nodes.some(n=>n.id===to)) continue;
+    if (S.links.some(l=>(l.from===from&&l.to===to)||(l.from===to&&l.to===from))) continue;
+    S.links.push({id:'thinker_link_'+from+'_'+to,from,to,label,createdAt:stamp,updatedAt:stamp});
+    changed=true;
+  }
+  if(changed){reindex();renderAll();saveNow(false);}
+})();
+
 /* для самопроверки и расширения */
 window.__mindmap = { S, validateData, addNode, addChild, addSibling, deleteNode, addLink, deleteLink, changeParent, autoLayout, relayout, undo, serialize, geom, saveNow, loadStored, applyData, buildDefault, subtree, idx: () => idx, kids: () => kids, runSearch, selectNode, fitView, renderAll, exportJSON, TYPES };
 })();
